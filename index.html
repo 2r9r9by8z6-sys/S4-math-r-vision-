@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Réviser — Maths S4</title>
+<style>
+:root{
+  --bg:#0c0e14; --bg2:#11141d; --panel:#161a26; --panel2:#1c2130;
+  --line:#262c3d; --txt:#e7e9f0; --mut:#8b91a6; --mut2:#5c6377;
+  --droites:#4f8cff; --systemes:#ff6ec7; --trigo:#ffb24a; --vecteurs:#b07cff; --proba:#3fd17a;
+  --ok:#3fd17a; --no:#ff5d6c; --accent:var(--droites);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--txt);
+  font-family:"Inter",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  line-height:1.6;-webkit-font-smoothing:antialiased;
+}
+code,.mono,.formula{font-family:"JetBrains Mono","SF Mono",ui-monospace,Menlo,Consolas,monospace}
+.wrap{max-width:920px;margin:0 auto;padding:0 20px}
+
+/* HEADER */
+header{
+  position:sticky;top:0;z-index:50;background:rgba(12,14,20,.86);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line);
+}
+.hbar{display:flex;align-items:center;gap:16px;height:60px}
+.logo{font-weight:800;font-size:18px;letter-spacing:-.02em;white-space:nowrap}
+.logo b{color:var(--accent);transition:color .3s}
+.tabs{display:flex;gap:4px;margin-left:auto;background:var(--panel);
+  border:1px solid var(--line);border-radius:99px;padding:4px}
+.tab{border:0;background:transparent;color:var(--mut);font-weight:600;
+  font-size:13px;padding:7px 15px;border-radius:99px;cursor:pointer;transition:.2s}
+.tab.active{background:var(--accent);color:#0c0e14}
+.tab:hover:not(.active){color:var(--txt)}
+
+/* CHAPTER NAV */
+.chapnav{display:flex;gap:8px;overflow-x:auto;padding:14px 0;scrollbar-width:none}
+.chapnav::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--line);background:var(--panel);
+  color:var(--mut);border-radius:12px;padding:10px 16px;font-weight:600;
+  font-size:14px;cursor:pointer;transition:.2s;display:flex;align-items:center;gap:8px}
+.chip .dot{width:9px;height:9px;border-radius:50%}
+.chip.active{color:var(--txt);border-color:var(--accent);background:var(--panel2)}
+.chip:hover:not(.active){border-color:var(--mut2)}
+
+/* HERO */
+.hero{padding:46px 0 26px;border-bottom:1px solid var(--line);margin-bottom:30px}
+.eyebrow{font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--accent);font-weight:700;margin-bottom:12px;transition:color .3s}
+.hero h1{font-size:clamp(30px,6vw,46px);font-weight:800;letter-spacing:-.03em;line-height:1.08}
+.hero p{color:var(--mut);margin-top:14px;max-width:560px;font-size:16px}
+.hint{margin-top:22px;font-size:13px;color:var(--mut2);display:flex;gap:18px;flex-wrap:wrap}
+.hint span{display:flex;align-items:center;gap:6px}
+
+/* SECTIONS */
+section.chap{display:none;padding-bottom:80px;animation:fade .4s ease}
+section.chap.show{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.view{display:none}.view.show{display:block}
+
+h2.block{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);
+  font-weight:700;margin:38px 0 16px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+h3{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:26px 0 10px}
+p.lead{color:var(--mut);margin-bottom:8px}
+
+/* CARD COURS */
+.def{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:12px;padding:18px 20px;margin:14px 0}
+.def .tag{font-size:11px;letter-spacing:.1em;text-transform:uppercase;font-weight:700;
+  color:var(--accent);margin-bottom:8px;transition:color .3s}
+.def p{margin:6px 0}
+.def ul{margin:8px 0 4px 20px}
+.def li{margin:4px 0}
+.formula{display:block;background:var(--bg2);border:1px solid var(--line);border-radius:8px;
+  padding:12px 16px;margin:12px 0;color:var(--txt);font-size:15px;overflow-x:auto}
+.inl{background:var(--bg2);border:1px solid var(--line);border-radius:5px;padding:1px 7px;font-size:.92em}
+.ex{color:var(--mut);font-size:14px;margin-top:8px;padding-left:14px;border-left:2px solid var(--line)}
+.ex b{color:var(--txt)}
+table.t{width:100%;border-collapse:collapse;margin:12px 0;font-size:14px}
+table.t th,table.t td{border:1px solid var(--line);padding:8px 12px;text-align:left}
+table.t th{background:var(--bg2);color:var(--mut);font-weight:600;font-size:12px;
+  letter-spacing:.05em;text-transform:uppercase}
+
+/* EXOS */
+.extype{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 24px}
+.etbtn{border:1px solid var(--line);background:var(--panel);color:var(--mut);
+  border-radius:99px;padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer;transition:.2s}
+.etbtn.active{background:var(--accent);color:#0c0e14;border-color:var(--accent)}
+.etbtn:hover:not(.active){color:var(--txt)}
+
+.q{background:var(--panel);border:1px solid var(--line);border-radius:14px;
+  padding:20px;margin:14px 0;transition:border-color .25s}
+.q .qhead{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
+.qnum{flex:0 0 auto;width:26px;height:26px;border-radius:8px;background:var(--bg2);
+  border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:var(--accent);font-family:monospace}
+.qtext{font-weight:600;font-size:15px}
+.qtext .formula{font-weight:400;margin-top:8px}
+
+/* QCM */
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{border:1px solid var(--line);background:var(--bg2);border-radius:10px;padding:12px 15px;
+  cursor:pointer;transition:.15s;font-size:14px;display:flex;align-items:center;gap:11px}
+.opt:hover{border-color:var(--mut2)}
+.opt .mk{flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:2px solid var(--mut2);
+  display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700}
+.opt.correct{border-color:var(--ok);background:rgba(63,209,122,.1)}
+.opt.correct .mk{border-color:var(--ok);background:var(--ok);color:#0c0e14}
+.opt.wrong{border-color:var(--no);background:rgba(255,93,108,.1)}
+.opt.wrong .mk{border-color:var(--no);background:var(--no);color:#0c0e14}
+.opt.lock{pointer-events:none;opacity:.75}
+.opt.lock.correct,.opt.lock.wrong{opacity:1}
+
+/* INPUT / CALC */
+.calcrow{display:flex;gap:10px;flex-wrap:wrap}
+.calcrow input{flex:1;min-width:160px;background:var(--bg2);border:1px solid var(--line);
+  border-radius:10px;padding:12px 15px;color:var(--txt);font-size:15px;font-family:monospace}
+.calcrow input:focus{outline:none;border-color:var(--accent)}
+.btn{border:1px solid var(--accent);background:var(--accent);color:#0c0e14;font-weight:700;
+  border-radius:10px;padding:12px 20px;cursor:pointer;font-size:14px;transition:.15s}
+.btn:hover{filter:brightness(1.1)}
+.btn.ghost{background:transparent;color:var(--accent)}
+.fb{margin-top:12px;font-size:14px;padding:11px 14px;border-radius:9px;display:none}
+.fb.show{display:block}
+.fb.good{background:rgba(63,209,122,.12);color:var(--ok);border:1px solid rgba(63,209,122,.3)}
+.fb.bad{background:rgba(255,93,108,.12);color:var(--no);border:1px solid rgba(255,93,108,.3)}
+.fb .sol{color:var(--txt);margin-top:6px}
+
+/* VRAI FAUX */
+.tfrow{display:flex;gap:10px}
+.tf{flex:1;border:1px solid var(--line);background:var(--bg2);border-radius:10px;padding:12px;
+  cursor:pointer;font-weight:700;text-align:center;transition:.15s}
+.tf:hover{border-color:var(--mut2)}
+.tf.sel-ok{border-color:var(--ok);background:rgba(63,209,122,.12);color:var(--ok)}
+.tf.sel-no{border-color:var(--no);background:rgba(255,93,108,.12);color:var(--no)}
+
+/* TROUS */
+.cloze{line-height:2.4;font-size:15px}
+.cloze input{background:var(--bg2);border:1px solid var(--line);border-bottom:2px solid var(--accent);
+  border-radius:6px;padding:5px 10px;color:var(--txt);font-family:monospace;width:90px;font-size:14px;text-align:center}
+.cloze input:focus{outline:none;border-color:var(--accent)}
+.cloze input.ok{border-color:var(--ok);background:rgba(63,209,122,.12)}
+.cloze input.no{border-color:var(--no);background:rgba(255,93,108,.12)}
+
+.reveal{font-size:13px;color:var(--mut2);background:transparent;border:0;cursor:pointer;
+  margin-top:10px;text-decoration:underline;text-underline-offset:3px}
+.solbox{display:none;margin-top:10px;font-size:14px;color:var(--mut);background:var(--bg2);
+  border:1px solid var(--line);border-radius:9px;padding:12px 14px}
+.solbox.show{display:block}
+.solbox b{color:var(--txt)}
+
+footer{border-top:1px solid var(--line);padding:30px 0 60px;color:var(--mut2);font-size:13px;text-align:center}
+.note{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 18px;
+  margin:16px 0;font-size:14px;color:var(--mut)}
+.note b{color:var(--txt)}
+@media(max-width:560px){
+  .hbar{gap:8px}.logo{font-size:15px}.tab{padding:7px 10px;font-size:12px}
+  .tfrow{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="hbar">
+      <div class="logo">Réviser <b>·</b> Maths S4</div>
+      <div class="tabs">
+        <button class="tab active" data-view="cours">Cours</button>
+        <button class="tab" data-view="exos">Exercices</button>
+      </div>
+    </div>
+    <div class="chapnav">
+      <button class="chip active" data-chap="droites"><span class="dot" style="background:var(--droites)"></span>Droites</button>
+      <button class="chip" data-chap="systemes"><span class="dot" style="background:var(--systemes)"></span>Systèmes</button>
+      <button class="chip" data-chap="trigo"><span class="dot" style="background:var(--trigo)"></span>Trigonométrie</button>
+      <button class="chip" data-chap="vecteurs"><span class="dot" style="background:var(--vecteurs)"></span>Vecteurs</button>
+      <button class="chip" data-chap="proba"><span class="dot" style="background:var(--proba)"></span>Probabilités</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ DROITES ============ -->
+<section class="chap show" id="droites">
+  <div class="hero">
+    <div class="eyebrow">Chapitre 9</div>
+    <h1>Équations de droites</h1>
+    <p>Fonctions affines, coefficient directeur, ordonnée à l'origine, droites parallèles et perpendiculaires, et les différentes formes d'une équation.</p>
+    <div class="hint">
+      <span>📖 Lis le cours</span><span>✏️ Puis teste-toi sur les exercices</span>
+    </div>
+  </div>
+
+  <!-- COURS -->
+  <div class="view cours show">
+    <h2 class="block">Le cours</h2>
+
+    <h3>Représentation d'une fonction affine</h3>
+    <p class="lead">La représentation graphique d'une fonction affine <span class="inl">f(x) = m·x + p</span> est une droite : l'ensemble des points <span class="inl">(x ; y)</span> tels que <span class="inl">y = m·x + p</span>. On l'appelle la droite d'équation <span class="inl">y = m·x + p</span>.</p>
+    <table class="t">
+      <tr><th>Fonction</th><th>Type</th><th>Droite</th></tr>
+      <tr><td>f(x) = 4x − 3</td><td>Affine</td><td>d : y = 4x − 3</td></tr>
+      <tr><td>g(x) = 1,5x</td><td>Linéaire (passe par l'origine)</td><td>d : y = 1,5x</td></tr>
+      <tr><td>h(x) = −7/2</td><td>Constante (horizontale)</td><td>d : y = −7/2</td></tr>
+    </table>
+
+    <div class="def">
+      <div class="tag">Définition · Vocabulaire</div>
+      <p>Pour une droite d'équation <span class="inl">y = m·x + p</span> :</p>
+      <ul>
+        <li>le nombre <b>m</b> est le <b>coefficient directeur</b> ;</li>
+        <li>le nombre <b>p</b> est l'<b>ordonnée à l'origine</b>.</li>
+      </ul>
+      <p class="ex">Pour <b>d₁ : y = 4x − 3</b>, m = 4 et p = −3. Pour <b>d₂ : y = 1,5x</b>, m = 1,5 et p = 0.</p>
+    </div>
+
+    <div class="def">
+      <div class="tag">Proposition · Interprétation graphique</div>
+      <p>Soit d la droite d'une fonction affine f.</p>
+      <ul>
+        <li>Le <b>zéro de f</b> est l'abscisse du point d'intersection de la droite avec l'axe des abscisses.</li>
+        <li>L'<b>ordonnée à l'origine p</b> est l'ordonnée de l'intersection avec l'axe des ordonnées.</li>
+        <li>Si la différence Δx entre deux abscisses vaut 1, alors la différence Δy entre les ordonnées est le <b>coefficient directeur m</b>.</li>
+      </ul>
+      <p class="ex">Exemple du cours : zéro = 2, ordonnée à l'origine = 3, coefficient directeur = −1,5, donc <b>y = −1,5x + 3</b>.</p>
+    </div>
+
+    <div class="def">
+      <div class="tag">Proposition · Formule du coefficient directeur</div>
+      <p>Si A(x<sub>A</sub> ; y<sub>A</sub>) et B(x<sub>B</sub> ; y<sub>B</sub>) sont deux points distincts de d, alors :</p>
+      <span class="formula">m = (y<sub>B</sub> − y<sub>A</sub>) / (x<sub>B</sub> − x<sub>A</sub>) = Δy / Δx</span>
+      <p class="ex">Avec A(0 ; 3) et B(2 ; 0) : m = (0 − 3)/(2 − 0) = −1,5.</p>
+    </div>
+
+    <div class="def">
+      <div class="tag">Proposition · Parallèles & perpendiculaires</div>
+      <p>Deux droites d : y = m·x + p et d′ : y = m′·x + p′ sont :</p>
+      <ul>
+        <li><b>parallèles</b> si et seulement si <span class="inl">m = m′</span> (même coefficient directeur) ;</li>
+        <li><b>perpendiculaires</b> si et seulement si <span class="inl">m · m′ = −1</span>.</li>
+      </ul>
+      <p class="ex">y = 4x − 5 et y = 4x + 1 sont <b>parallèles</b>. y = 4x − 5 et y = −0,25x + 1 sont <b>perpendiculaires</b> (car 4 × −0,25 = −1).</p>
+    </div>
+
+    <div class="def">
+      <div class="tag">Proposition · Forme ax + by + c = 0</div>
+      <p>Toute droite admet une infinité d'équations de la forme <span class="inl">ax + by + c = 0</span> (a, b, c réels).</p>
+      <p class="ex">La droite y = 4x − 5 s'écrit aussi : 4x − y − 5 = 0, ou 8x − 2y − 10 = 0, ou −2x + 0,5y + 2,5 = 0…</p>
+    </div>
+  </div>
+
+  <!-- EXOS -->
+  <div class="view exos">
+    <h2 class="block">Les exercices</h2>
+    <div class="extype" data-chap="droites"></div>
+    <div class="exhost" data-chap="droites"></div>
+  </div>
+</section>
+
+<!-- ============ SYSTEMES ============ -->
+<section class="chap" id="systemes">
+  <div class="hero">
+    <div class="eyebrow">Chapitre 10</div>
+    <h1>Systèmes de 2 équations à 2 inconnues</h1>
+    <p>Équations du premier degré à 2 inconnues, les trois cas graphiques, résolution par combinaison, substitution et méthode graphique, inéquations et problèmes concrets.</p>
+    <div class="hint"><span>📖 Lis le cours</span><span>✏️ Puis teste-toi sur les exercices</span></div>
+  </div>
+
+  <div class="view cours show">
+    <h2 class="block">Le cours</h2>
+
+    <div class="def">
+      <div class="tag">Équation du premier degré à 2 inconnues</div>
+      <p>Toute équation du premier degré à 2 inconnues a une <b>infinité de solutions</b>.</p>
+      <p>Sa représentation graphique est une <b>droite</b> dont les points ont pour coordonnées les solutions de l'équation.</p>
+      <p class="ex">Pour <b>2x + y = 4</b> : si x = 0 alors y = 4 ; si x = 1 alors y = 2 ; si x = 2 alors y = 0… <br>S = { … ; (−1 ; 6) ; (0 ; 4) ; (1 ; 2) ; (2 ; 0) ; … }</p>
+    </div>
+
+    <div class="def">
+      <div class="tag">Vocabulaire & notation</div>
+      <p>Un <b>système</b> de 2 équations du premier degré à 2 inconnues est un ensemble de 2 équations dont on cherche la (les) <b>solution(s) commune(s)</b>.</p>
+      <p>Résoudre un système, c'est trouver le(s) couple(s) de réels solution(s) communs aux 2 équations. On le note :</p>
+      <span class="formula">{ x + 2y = 5<br>{ 3x − y = 1</span>
+    </div>
+
+    <div class="def">
+      <div class="tag">Interprétation graphique · 3 cas</div>
+      <p>Résoudre un système, c'est trouver l'<b>intersection des 2 droites</b>. Trois cas se présentent :</p>
+      <ul>
+        <li><b>2 droites sécantes</b> : d₁ ∩ d₂ = {(a ; b)} → <b>1 solution</b>, S = {(a ; b)}.</li>
+        <li><b>2 droites parallèles non confondues</b> : d₁ ∩ d₂ = ∅ → <b>pas de solution</b>, S = ∅.</li>
+        <li><b>2 droites parallèles confondues</b> : d₁ = d₂ → la solution est l'ensemble de tous les points des droites (infinité).</li>
+      </ul>
+    </div>
+
+    <h3>Les 3 méthodes de résolution</h3>
+    <p class="lead">Sur l'exemple { 2x + y = 4 ; x − 3y = −5 }, la solution est <b>S = {(1 ; 2)}</b>.</p>
+
+    <div class="def">
+      <div class="tag">a) Méthode par combinaison</div>
+      <p>On multiplie chaque équation par un nombre bien choisi pour que les coefficients d'une inconnue soient <b>opposés</b>, puis on additionne pour l'éliminer.</p>
+      <span class="formula">{ 2x + y = 4   (×1)<br>{ x − 3y = −5  (×(−2))<br>→ on additionne : 0x + 7y = 14 → y = 2<br>puis on remplace pour trouver x = 1</span>
+    </div>
+
+    <div class="def">
+      <div class="tag">b) Méthode par substitution</div>
+      <p>On isole une inconnue dans une équation, puis on la <b>remplace</b> dans l'autre.</p>
+      <span class="formula">x − 3y = −5 → x = 3y − 5<br>on remplace dans 2x + y = 4 :<br>2(3y − 5) + y = 4 → 7y = 14 → y = 2<br>donc x = 3·2 − 5 = 1</span>
+    </div>
+
+    <div class="def">
+      <div class="tag">c) Méthode graphique</div>
+      <p>Chaque équation représente une droite. On isole y en fonction de x, on trace les deux droites, et la solution est leur <b>point d'intersection</b>.</p>
+      <span class="formula">1ʳᵉ droite : y = −2x + 4<br>2ᵉ droite : y = (x + 5) / 3<br>Intersection : (1 ; 2)</span>
+    </div>
+
+    <div class="note">
+      <b>Inéquations à 2 inconnues :</b> une inéquation comme 3x − 4y ≥ −7 a pour solution un <b>demi-plan</b>. Pour un système d'inéquations, la solution est l'<b>intersection des demi-plans</b> (la zone qui vérifie toutes les conditions).
+    </div>
+  </div>
+
+  <div class="view exos">
+    <h2 class="block">Les exercices</h2>
+    <div class="extype" data-chap="systemes"></div>
+    <div class="exhost" data-chap="systemes"></div>
+  </div>
+</section>
+
+<!-- ============ TRIGO ============ -->
+<section class="chap" id="trigo">
+  <div class="hero">
+    <div class="eyebrow">Chapitre 13</div>
+    <h1>Trigonométrie des triangles rectangles</h1>
+    <p>Sinus, cosinus, tangente d'un angle aigu, calcul de longueurs et d'angles, et les propriétés fondamentales.</p>
+    <div class="hint"><span>📖 Lis le cours</span><span>✏️ Puis teste-toi sur les exercices</span></div>
+  </div>
+
+  <div class="view cours show">
+    <h2 class="block">Le cours</h2>
+
+    <div class="def">
+      <div class="tag">Définitions · sin, cos, tan</div>
+      <p>Dans un triangle rectangle, pour un angle aigu :</p>
+      <ul>
+        <li>le <b>sinus</b> = côté opposé / hypoténuse ;</li>
+        <li>le <b>cosinus</b> = côté adjacent / hypoténuse ;</li>
+        <li>la <b>tangente</b> = côté opposé / côté adjacent.</li>
+      </ul>
+      <span class="formula">sin = opp / hyp     cos = adj / hyp     tan = opp / adj</span>
+    </div>
+
+    <div class="note">
+      <b>Moyen mnémotechnique :</b> <span class="mono">SOH · CAH · TOA</span> — Sinus = Opposé/Hypoténuse, Cosinus = Adjacent/Hypoténuse, Tangente = Opposé/Adjacent.
+    </div>
+
+    <h3>Calcul de longueur</h3>
+    <p class="lead">Si on connaît une mesure d'angle et la longueur d'un côté, on peut calculer la longueur des autres côtés en isolant l'inconnue dans sin, cos ou tan.</p>
+    <p class="ex">Exemple : triangle NIV rectangle en N, |VN| = 4 m, angle = 12° → on choisit le rapport qui relie le côté connu, l'angle, et le côté cherché, puis on isole.</p>
+
+    <h3>Calcul d'un angle</h3>
+    <p class="lead">Si on connaît la mesure de deux côtés, on calcule un angle avec les fonctions <b>réciproques</b> (sin⁻¹, cos⁻¹, tan⁻¹) sur la calculatrice.</p>
+    <p class="ex">Exemple : triangle EXO rectangle en X, |EX| = 3 et |OE| = 7 → sin de l'angle = 3/7, donc l'angle = sin⁻¹(3/7).</p>
+
+    <div class="def">
+      <div class="tag">Propriétés</div>
+      <p>Pour tout angle aigu Â :</p>
+      <ul>
+        <li><span class="inl">0 ≤ cos(Â) ≤ 1</span></li>
+        <li><span class="inl">cos²(Â) + sin²(Â) = 1</span></li>
+        <li><span class="inl">tan(Â) = sin(Â) / cos(Â)</span></li>
+      </ul>
+      <p>Dans un triangle ABC rectangle en C : le cosinus d'un angle aigu est égal au sinus de son complément.</p>
+      <span class="formula">cos(Â) = sin(B̂)     et     cos(B̂) = sin(Â)</span>
+    </div>
+  </div>
+
+  <div class="view exos">
+    <h2 class="block">Les exercices</h2>
+    <div class="extype" data-chap="trigo"></div>
+    <div class="exhost" data-chap="trigo"></div>
+  </div>
+</section>
+
+<!-- ============ VECTEURS ============ -->
+<section class="chap" id="vecteurs">
+  <div class="hero">
+    <div class="eyebrow">Chapitre 14</div>
+    <h1>Repères et vecteurs</h1>
+    <p>Vecteur position, coordonnées d'un vecteur, égalité, somme, relation de Chasles, multiplication par un réel et colinéarité.</p>
+    <div class="hint"><span>📖 Lis le cours</span><span>✏️ Puis teste-toi sur les exercices</span></div>
+  </div>
+
+  <div class="view cours show">
+    <h2 class="block">Le cours</h2>
+
+    <div class="def">
+      <div class="tag">Définition · Vecteur position</div>
+      <p>Pour tout point M du plan, il existe x et y tels que <span class="inl">OM⃗ = x·OI⃗ + y·OJ⃗</span>.</p>
+      <ul>
+        <li>x est l'<b>abscisse</b> de M, y son <b>ordonnée</b> ;</li>
+        <li>le couple <b>(x ; y)</b> constitue les coordonnées de M.</li>
+      </ul>
+      <p class="ex">Exemple : OA⃗ = 2·OI⃗ + 1·OJ⃗ donc A a pour coordonnées (2 ; 1).</p>
+    </div>
+
+    <div class="def">
+      <div class="tag">Définition · Vecteur AB⃗</div>
+      <p>Pour deux points A et B : <span class="inl">AB⃗ = −OA⃗ + OB⃗</span>. Les coordonnées d'un vecteur se notent en colonne.</p>
+    </div>
+
+    <div class="def">
+      <div class="tag">Proposition · Coordonnées de AB⃗</div>
+      <p>Pour A(x<sub>A</sub> ; y<sub>A</sub>) et B(x<sub>B</sub> ; y<sub>B</sub>), les coordonnées du vecteur AB⃗ sont :</p>
+      <span class="formula">AB⃗ ( x<sub>B</sub> − x<sub>A</sub> ; y<sub>B</sub> − y<sub>A</sub> )</span>
+    </div>
+
+    <div class="def">
+      <div class="tag">Définition · Égalité de vecteurs</div>
+      <p>Deux vecteurs sont <b>égaux</b> quand ils ont même direction, même norme et même sens. Ils ont alors les mêmes coordonnées.</p>
+      <p>Si A′ et B′ sont les images de A et B par une même translation, alors AA′⃗ = BB′⃗ et <b>AA′B′B est un parallélogramme</b>.</p>
+    </div>
+
+    <div class="def">
+      <div class="tag">Définitions · Vecteur nul & opposé</div>
+      <p>Le <b>vecteur nul</b> 0⃗ a une norme nulle, pas de direction ni de sens ; AA⃗ = 0⃗, coordonnées (0 ; 0).</p>
+      <p>L'<b>opposé</b> −u⃗ a même direction, même norme mais sens contraire. Si u⃗(x ; y), alors −u⃗(−x ; −y).</p>
+    </div>
+
+    <div class="def">
+      <div class="tag">Proposition · Somme de vecteurs</div>
+      <p>Si u⃗(x ; y) et v⃗(x′ ; y′), alors :</p>
+      <span class="formula">u⃗ + v⃗ ( x + x′ ; y + y′ )</span>
+    </div>
+
+    <div class="def">
+      <div class="tag">Théorème · Relation de Chasles</div>
+      <p>Quels que soient les points A, B, C :</p>
+      <span class="formula">AB⃗ + BC⃗ = AC⃗</span>
+    </div>
+
+    <div class="def">
+      <div class="tag">Théorème · Règle du parallélogramme</div>
+      <p>L'égalité <span class="inl">AB⃗ = DC⃗</span> équivaut à <span class="inl">AC⃗ = BD⃗</span>. Si elle est vérifiée, ABDC est un parallélogramme.</p>
+    </div>
+
+    <div class="def">
+      <div class="tag">Proposition · Multiplication par un réel</div>
+      <p>Si u⃗(x ; y) et k réel, alors <span class="inl">k·u⃗ ( kx ; ky )</span>. La norme est |k| fois celle de u⃗, même direction, même sens si k > 0, sens opposé sinon.</p>
+    </div>
+
+    <div class="def">
+      <div class="tag">Définition & propriétés · Colinéarité</div>
+      <p>Deux vecteurs u⃗ et v⃗ sont <b>colinéaires</b> s'il existe un réel k ≠ 0 tel que v⃗ = k·u⃗ (ils ont la même direction).</p>
+      <ul>
+        <li>(AB) ∥ (CD) ⟺ les vecteurs AB⃗ et CD⃗ sont colinéaires.</li>
+        <li>A, B, C alignés ⟺ les vecteurs AB⃗ et AC⃗ sont colinéaires.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="view exos">
+    <h2 class="block">Les exercices</h2>
+    <div class="extype" data-chap="vecteurs"></div>
+    <div class="exhost" data-chap="vecteurs"></div>
+  </div>
+</section>
+
+<!-- ============ PROBA ============ -->
+<section class="chap" id="proba">
+  <div class="hero">
+    <div class="eyebrow">Chapitre 15</div>
+    <h1>Probabilités</h1>
+    <p>Univers, événements, équiprobabilité, événement complémentaire, incompatibles, partition de l'univers et indépendance.</p>
+    <div class="hint"><span>📖 Lis le cours</span><span>✏️ Puis teste-toi sur les exercices</span></div>
+  </div>
+
+  <div class="view cours show">
+    <h2 class="block">Le cours</h2>
+
+    <div class="def">
+      <div class="tag">Définition · Vocabulaire</div>
+      <p>La théorie des probabilités étudie les phénomènes liés au hasard. Une <b>expérience aléatoire</b> a plusieurs <b>issues</b> possibles. L'ensemble des issues est l'<b>univers</b>, noté Ω.</p>
+      <p>Un <b>événement</b> est un ensemble de résultats (un sous-ensemble de l'univers).</p>
+      <p class="ex">Lancer d'un dé à 6 faces : Ω = {1 ; 2 ; 3 ; 4 ; 5 ; 6}.</p>
+    </div>
+
+    <div class="def">
+      <div class="tag">Proposition · Cas d'équiprobabilité</div>
+      <p>Si toutes les issues ont la même probabilité, alors :</p>
+      <span class="formula">P(A) = nombre d'issues favorables / nombre d'issues possibles</span>
+      <p class="ex">Dé équilibré : P(obtenir 6) = 1/6 ; P(chiffre pair) = 3/6 = 1/2 ; P(résultat négatif) = 0.</p>
+    </div>
+
+    <div class="def">
+      <div class="tag">Définition · Notation</div>
+      <p>La probabilité d'un événement A est notée <b>P(A)</b>. C'est un nombre <span class="inl">compris entre 0 et 1</span>.</p>
+    </div>
+
+    <div class="def">
+      <div class="tag">Définition & proposition · Événement complémentaire</div>
+      <p>Le complémentaire de A, noté <b>Ā</b>, est constitué de toutes les issues qui n'appartiennent pas à A.</p>
+      <span class="formula">P(Ā) = 1 − P(A)</span>
+    </div>
+
+    <div class="def">
+      <div class="tag">Définition · Événements incompatibles</div>
+      <p>Deux événements A et B sont <b>incompatibles</b> si aucune issue n'appartient à la fois à A et à B.</p>
+      <p>Deux événements complémentaires sont toujours incompatibles, mais deux incompatibles ne sont pas forcément complémentaires.</p>
+    </div>
+
+    <div class="def">
+      <div class="tag">Définition · Partition de l'univers</div>
+      <p>Des événements forment une <b>partition</b> si toute issue appartient à exactement un de ces événements. Ils sont alors incompatibles deux à deux.</p>
+    </div>
+
+    <div class="def">
+      <div class="tag">Définition · Événements indépendants</div>
+      <p>Deux événements sont <b>indépendants</b> si la réalisation de l'un n'a aucun impact sur la réalisation de l'autre.</p>
+      <p class="ex">Deux événements incompatibles ne sont pas indépendants (la réalisation de l'un empêche l'autre). Deux lancers successifs d'un dé sont indépendants.</p>
+    </div>
+  </div>
+
+  <div class="view exos">
+    <h2 class="block">Les exercices</h2>
+    <div class="extype" data-chap="proba"></div>
+    <div class="exhost" data-chap="proba"></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="wrap">
+  Fiche de révision interactive · Maths S4 · fidèle au cours de M. Védrine<br>
+  Exercices du prof intégrés (+ bonus) · Chapitres 9 · 13 · 14 · 15 — Droites, Trigonométrie, Vecteurs, Probabilités
+</footer>
+
+<script>
+/* ---------- ACCENT colors per chapter ---------- */
+const ACCENT={droites:'#4f8cff',systemes:'#ff6ec7',trigo:'#ffb24a',vecteurs:'#b07cff',proba:'#3fd17a'};
+
+/* ===================== DONNÉES D'EXERCICES (tirées des mêmes types que les fichiers) ===================== */
+const DATA={
+ droites:{
+  exam:[
+   {n:'1',q:'Reconnaître les fonctions affines, linéaires, constantes et les droites verticales. Donner à chaque fois le coefficient directeur et l\'ordonnée à l\'origine, puis représenter.<span class="formula">d₁ : f₁(x) = −2x + 2   ·   d₂ : f₂(x) = 3x   ·   d₃ : f₃(x) = 2<br>d₄ : f₄(x) = 2 + x   ·   d₅ : f₅(x) = 2x   ·   d₆ : f₆(x) = −2x   ·   d₇ : x = 2</span>',
+    s:'<b>d₁</b> affine : m = −2, p = 2.<br><b>d₂</b> linéaire : m = 3, p = 0.<br><b>d₃</b> constante (horizontale) : m = 0, p = 2.<br><b>d₄</b> = x + 2, affine : m = 1, p = 2.<br><b>d₅</b> linéaire : m = 2, p = 0.<br><b>d₆</b> linéaire : m = −2, p = 0.<br><b>d₇</b> droite <b>verticale</b> : ce n\'est pas une fonction, m et p ne sont pas définis.'},
+   {n:'2',q:'Donner l\'équation de chacune des 6 droites dessinées sur le graphique.',
+    s:'Pour chaque droite on lit p (ordonnée du point de coupure avec l\'axe Oy) et m = Δy/Δx entre deux points à coordonnées entières.<br>Cas particuliers : une droite <b>horizontale</b> a une équation du type y = p, une droite <b>verticale</b> du type x = c.<br>Exemple de lecture : une oblique passant par (0 ; 3) et qui descend de 2 quand x augmente de 1 a pour équation y = −2x + 3. Applique la même méthode à chaque droite.'},
+   {n:'3',q:'Soit la droite d : 6x − 2y + 4 = 0.<br>a) Trouver un point de d dont aucune coordonnée n\'est nulle.<br>b) Calculer le coefficient directeur.<br>c) Calculer les intersections avec les axes.<br>d) Représenter d.',
+    s:'<b>a)</b> Pour x = 1 : 6 − 2y + 4 = 0 → 2y = 10 → y = 5. Point (1 ; 5).<br><b>b)</b> On isole y : 2y = 6x + 4 → y = 3x + 2, donc m = 3.<br><b>c)</b> Avec Oy (x = 0) : (0 ; 2). Avec Ox (y = 0) : 0 = 3x + 2 → x = −2/3, point (−2/3 ; 0).<br><b>d)</b> On trace la droite y = 3x + 2.'},
+   {n:'4',q:'Trouver une équation de :<br>a) d₁ passant par A(2 ; −5) et B(−4 ; 0).<br>b) d₂ passant par D(2 ; −7) et E(−4 ; −7).<br>c) d₃ passant par A et D.',
+    s:'<b>a)</b> m = (0 − (−5))/(−4 − 2) = −5/6. Avec B(−4 ; 0) : 0 = −5/6·(−4) + p → p = −10/3. <b>d₁ : y = −5/6 x − 10/3.</b><br><b>b)</b> D et E ont la même ordonnée −7 → <b>d₂ : y = −7</b> (horizontale).<br><b>c)</b> A et D ont la même abscisse 2 → <b>d₃ : x = 2</b> (verticale).'},
+   {n:'5',q:'On donne d : y = −4x + 5 et v : x = −5.<br>a) Droite l parallèle à d passant par A(−3 ; 4).<br>b) Droite h perpendiculaire à d passant par A.<br>c) Droite t parallèle à v passant par B(2 ; 0).<br>d) Droite u perpendiculaire à v passant par C(−4 ; −3).',
+    s:'<b>a)</b> Même pente m = −4 : 4 = −4·(−3) + p → p = −8. <b>l : y = −4x − 8.</b><br><b>b)</b> m·m′ = −1 → m′ = ¼ : 4 = ¼·(−3) + p → p = 19/4. <b>h : y = ¼x + 19/4.</b><br><b>c)</b> v est verticale, donc t aussi : <b>t : x = 2.</b><br><b>d)</b> perpendiculaire à une verticale = horizontale : <b>u : y = −3.</b>'},
+   {n:'6',q:'En utilisant des fonctions affines, trouver la taille de l\'homme. Les deux murs (4 m et 6 m de haut) sont séparés de 10 m ; chaque corde relie le sommet d\'un mur au pied de l\'autre.',
+    s:'On place le mur gauche en x = 0 et le mur droit en x = 10.<br>Corde sommet-gauche → pied-droit : de (0 ; 4) à (10 ; 0) → y = 4 − 0,4x.<br>Corde pied-gauche → sommet-droit : de (0 ; 0) à (10 ; 6) → y = 0,6x.<br>Intersection : 0,6x = 4 − 0,4x → x = 4, donc y = 2,4.<br><b>L\'homme mesure 2,4 m</b> (formule directe : (4×6)/(4+6) = 2,4 m).'},
+   {n:'B1',q:'Bonus — Déterminer l\'équation de la droite passant par A(1 ; 2) et B(4 ; −4).',
+    s:'m = (−4 − 2)/(4 − 1) = −6/3 = −2. Avec A(1 ; 2) : 2 = −2·1 + p → p = 4. <b>y = −2x + 4.</b>'},
+   {n:'B2',q:'Bonus — Les droites d : y = 3x − 1 et d′ : 2x − y + 5 = 0 sont-elles parallèles, perpendiculaires ou sécantes quelconques ?',
+    s:'On écrit d′ : y = 2x + 5, donc m = 3 et m′ = 2. Comme m ≠ m′ et m·m′ = 6 ≠ −1, elles sont <b>sécantes quelconques.</b>'}
+  ],
+  qcm:[
+    {q:'Pour la droite d : y = 4x − 3, quel est le coefficient directeur m ?',o:['4','−3','3','−4'],a:0,s:'Dans y = m·x + p, m est le facteur devant x : m = 4.'},
+    {q:'Pour la droite d : y = 1,5x, quelle est l\'ordonnée à l\'origine p ?',o:['1,5','0','−1,5','x'],a:1,s:'La droite passe par l\'origine, donc p = 0.'},
+    {q:'Les droites y = 4x − 5 et y = 4x + 1 sont…',o:['perpendiculaires','sécantes quelconques','parallèles','confondues'],a:2,s:'Même coefficient directeur (m = m′ = 4) ⟹ parallèles.'},
+    {q:'Les droites y = 4x − 5 et y = −0,25x + 1 sont…',o:['parallèles','perpendiculaires','horizontales','identiques'],a:1,s:'m · m′ = 4 × (−0,25) = −1 ⟹ perpendiculaires.'},
+    {q:'Une droite a pour équation y = −7/2. C\'est une fonction…',o:['linéaire','affine non constante','constante (horizontale)','verticale'],a:2,s:'Pas de x : fonction constante, droite horizontale.'},
+    {q:'Le zéro d\'une fonction affine est…',o:['l\'ordonnée à l\'origine','l\'abscisse du point d\'intersection avec l\'axe des abscisses','le coefficient directeur','toujours égal à p'],a:1,s:'Le zéro est la valeur de x pour laquelle f(x)=0 : intersection avec l\'axe des abscisses.'}
+  ],
+  calc:[
+    {q:'Coefficient directeur de la droite passant par A(0 ; 3) et B(2 ; 0). Donne m.',a:['-1.5','-1,5'],s:'m = (0−3)/(2−0) = −3/2 = −1,5.'},
+    {q:'Droite de coefficient directeur m = 2 passant par A(3 ; 6). Donne l\'ordonnée à l\'origine p.',a:['0'],s:'6 = 2×3 + p ⟹ p = 6 − 6 = 0. (Équation : y = 2x.)'},
+    {q:'Droite de coefficient directeur m = −1 passant par A(3 ; −5). Donne p.',a:['-2'],s:'−5 = −1×3 + p ⟹ p = −5 + 3 = −2. (y = −x − 2.)'},
+    {q:'Équation (AB) avec A(−3 ; −1) et B(1 ; 3). Donne m.',a:['1'],s:'m = (3−(−1))/(1−(−3)) = 4/4 = 1.'},
+    {q:'Équation (AB) avec A(−3 ; −1) et B(1 ; 3). Donne p.',a:['2'],s:'y = 1·x + p ; avec B(1;3) : 3 = 1 + p ⟹ p = 2. (y = x + 2.)'},
+    {q:'Mets 2x + y − 5 = 0 sous la forme y = m·x + p. Donne m.',a:['-2'],s:'y = −2x + 5, donc m = −2.'}
+  ],
+  vf:[
+    {q:'Deux droites parallèles ont le même coefficient directeur.',a:true,s:'Vrai : d ∥ d′ ⟺ m = m′.'},
+    {q:'Si m · m′ = 1, alors les droites sont perpendiculaires.',a:false,s:'Faux : la condition est m · m′ = −1.'},
+    {q:'Une droite verticale comme x = −4 est la représentation d\'une fonction.',a:false,s:'Faux : à un même x correspondent plusieurs y, ce n\'est pas une fonction.'},
+    {q:'Toute droite admet une infinité d\'équations de la forme ax + by + c = 0.',a:true,s:'Vrai : c\'est la proposition du cours.'},
+    {q:'L\'ordonnée à l\'origine est l\'ordonnée du point où la droite coupe l\'axe des ordonnées.',a:true,s:'Vrai : c\'est exactement p.'}
+  ],
+  trous:[
+    {parts:['Une droite a pour équation y = m·x + p. Le nombre m s\'appelle le ',1,' et le nombre p l\'',2,' à l\'origine.'],
+     blanks:[['coefficient directeur','coefficient'],['ordonnée']],
+     s:'m = coefficient directeur ; p = ordonnée à l\'origine.'},
+    {parts:['La formule du coefficient directeur avec A et B est m = (y_B − y_A) / (',1,' − ',2,').'],
+     blanks:[['x_B','xB'],['x_A','xA']],
+     s:'m = (y_B − y_A)/(x_B − x_A).'},
+    {parts:['Deux droites sont perpendiculaires si et seulement si m · m′ = ',1,'.'],
+     blanks:[['-1']],
+     s:'m · m′ = −1.'}
+  ]
+ },
+
+ systemes:{
+  exam:[
+   {n:'7',q:'De quel système à deux inconnues le point d\'intersection des deux droites d₁ et d₂ est-il solution ? Donner précisément ses coordonnées.',
+    s:'On détermine l\'équation de chaque droite sous la forme y = m·x + p (lecture de la pente et de l\'ordonnée à l\'origine). Le système cherché est { y = m₁x + p₁ ; y = m₂x + p₂ }, et sa solution S = {(x ; y)} est le <b>point d\'intersection</b> lu sur le graphique (vérifie-le en remplaçant dans les deux équations).'},
+   {n:'8',q:'Résoudre, en précisant la méthode (combinaison ou substitution) :<span class="formula">{ 3x + 4y = −5<br>{ 4x − 2y = 8</span>',
+    s:'De la 2ᵉ équation : 4x − 2y = 8 → y = 2x − 4. Substitution dans la 1ʳᵉ : 3x + 4(2x − 4) = −5 → 11x − 16 = −5 → x = 1, puis y = 2·1 − 4 = −2. <b>S = {(1 ; −2)}.</b>'},
+   {n:'9',q:'Jean et Marc jouent aux billes. Jean : « Si tu m\'en donnes une, j\'en aurai autant que toi. » Marc : « Mais si c\'est toi qui m\'en donnes une, j\'en aurai deux fois plus que toi. » Combien de billes a chacun ?',
+    s:'Système : J + 1 = M − 1 et M + 1 = 2(J − 1).<br>La 1ʳᵉ donne M = J + 2. On remplace : (J + 2) + 1 = 2J − 2 → J = 5, donc M = 7.<br><b>Jean a 5 billes, Marc en a 7.</b>'},
+   {n:'10',q:'Résoudre par substitution :<span class="formula">{ 3x + 4 = 2y<br>{ 4x = 3y − 5</span>',
+    s:'1ʳᵉ équation : y = (3x + 4)/2. On remplace dans 4x = 3y − 5 ; ×2 : 8x = 9x + 12 − 10 → x = −2, puis y = (3·(−2) + 4)/2 = −1. <b>S = {(−2 ; −1)}.</b>'},
+   {n:'11',q:'Résoudre par combinaison linéaire :<span class="formula">{ 4x + 5y = 3<br>{ −8x + 3y = −5</span>',
+    s:'On multiplie la 1ʳᵉ par 2 : 8x + 10y = 6, puis on additionne avec −8x + 3y = −5 : 13y = 1 → y = 1/13. Puis 4x = 3 − 5/13 = 34/13 → x = 17/26. <b>S = {(17/26 ; 1/13)}.</b>'},
+   {n:'12',q:'Un club de kayak : 3 kayaks + 5 pagaies = 8 500 € ; 2 kayaks + 3 pagaies = 5 600 €. Calculer le prix d\'un kayak et d\'une pagaie.',
+    s:'{ 3k + 5p = 8500 ; 2k + 3p = 5600 }. Combinaison (×2 et ×3) : 6k + 10p = 17000 et 6k + 9p = 16800 → p = 200. Puis 2k + 600 = 5600 → k = 2500. <b>Kayak = 2 500 €, pagaie = 200 €.</b>'},
+   {n:'13',q:'Si je soustrais deux entiers, je trouve 45. Si au plus petit j\'ajoute le double du plus grand, je trouve 366. Quels sont ces nombres ?',
+    s:'Soit a le plus grand, b le plus petit : a − b = 45 et b + 2a = 366. De la 1ʳᵉ : a = b + 45. On remplace : b + 2(b + 45) = 366 → 3b + 90 = 366 → b = 92, donc a = 137. <b>Les nombres sont 137 et 92.</b>'},
+   {n:'14',q:'La différence entre le dénominateur et le numérateur d\'une fraction est 20. Si on retire 7 à chaque terme, on obtient 1/3. Quelle est cette fraction ?',
+    s:'Fraction n/d : d − n = 20 et (n − 7)/(d − 7) = 1/3 → 3(n − 7) = d − 7 → d = 3n − 14. Avec d = n + 20 : n + 20 = 3n − 14 → n = 17, d = 37. <b>La fraction est 17/37.</b>'},
+   {n:'B1',q:'Bonus — Résoudre par combinaison :<span class="formula">{ 5x − 2y = 4<br>{ 3x + 2y = 12</span>',
+    s:'On additionne (les termes en y sont opposés) : 8x = 16 → x = 2. Puis 3·2 + 2y = 12 → y = 3. <b>S = {(2 ; 3)}.</b>'},
+   {n:'B2',q:'Bonus — Au cinéma, 2 adultes et 3 enfants paient 31 € ; 3 adultes et 5 enfants paient 49 €. Prix d\'une place adulte et enfant ?',
+    s:'{ 2a + 3e = 31 ; 3a + 5e = 49 }. ×3 et ×2 : 6a + 9e = 93 et 6a + 10e = 98 → e = 5. Puis 2a + 15 = 31 → a = 8. <b>Adulte = 8 €, enfant = 5 €.</b>'}
+  ],
+  qcm:[
+    {q:'Une équation du premier degré à 2 inconnues (comme 2x + y = 4) admet…',o:['une seule solution','aucune solution','une infinité de solutions','exactement deux solutions'],a:2,s:'Une telle équation a une infinité de solutions ; sa représentation est une droite.'},
+    {q:'Résoudre un système de 2 équations à 2 inconnues, c\'est trouver…',o:['les zéros de chaque droite','la (les) solution(s) commune(s) aux 2 équations','le coefficient directeur','l\'ordonnée à l\'origine'],a:1,s:'On cherche le(s) couple(s) solution(s) communs : l\'intersection des 2 droites.'},
+    {q:'Si les deux droites d\'un système sont parallèles non confondues, alors…',o:['il y a une solution unique','il n\'y a pas de solution (S = ∅)','il y a une infinité de solutions','les droites sont sécantes'],a:1,s:'Parallèles non confondues ⟹ d₁ ∩ d₂ = ∅, donc S = ∅.'},
+    {q:'Si les deux droites sont confondues (d₁ = d₂), alors le système a…',o:['une solution','aucune solution','une infinité de solutions','deux solutions'],a:2,s:'La solution est l\'ensemble de tous les points des droites : une infinité.'},
+    {q:'Deux droites sécantes donnent un système qui a…',o:['une infinité de solutions','aucune solution','exactement une solution','deux solutions'],a:2,s:'d₁ ∩ d₂ = {(a ; b)} : une solution unique.'},
+    {q:'La méthode par combinaison consiste à…',o:['isoler une inconnue puis la remplacer','multiplier les équations pour éliminer une inconnue en additionnant','tracer les droites','calculer le déterminant'],a:1,s:'On rend les coefficients d\'une inconnue opposés, puis on additionne pour l\'éliminer.'},
+    {q:'La méthode par substitution consiste à…',o:['additionner les deux équations','isoler une inconnue dans une équation puis la remplacer dans l\'autre','tracer les deux droites','diviser les équations'],a:1,s:'On exprime une inconnue en fonction de l\'autre, puis on substitue.'},
+    {q:'La solution d\'une inéquation à 2 inconnues (ex. 3x + y ≤ 0) est…',o:['un point','une droite','un demi-plan','tout le plan'],a:2,s:'Une inéquation à 2 inconnues a pour solution un demi-plan.'}
+  ],
+  calc:[
+    {q:'Résous { 2x + y = 4 ; x − 3y = −5 }. Donne x.',a:['1'],s:'Par combinaison ou substitution : x = 1 (et y = 2). S = {(1 ; 2)}.'},
+    {q:'Même système { 2x + y = 4 ; x − 3y = −5 }. Donne y.',a:['2'],s:'y = 2. S = {(1 ; 2)}.'},
+    {q:'Résous { 3x − 4y = −7 ; 5x + 2y = 23 }. Donne x.',a:['3'],s:'x = 3 (et y = 4). S = {(3 ; 4)}.'},
+    {q:'Même système { 3x − 4y = −7 ; 5x + 2y = 23 }. Donne y.',a:['4'],s:'y = 4. S = {(3 ; 4)}.'},
+    {q:'Résous { x − 3y = 10 ; 3x + y = 0 }. Donne x.',a:['1'],s:'x = 1 (et y = −3). S = {(1 ; −3)}.'},
+    {q:'Même système { x − 3y = 10 ; 3x + y = 0 }. Donne y.',a:['-3'],s:'y = −3. S = {(1 ; −3)}.'},
+    {q:'Test (substitution) { 3x + 4 = 2y ; 4x = 3y − 5 }. Donne x.',a:['-2'],s:'On réécrit 3x − 2y = −4 et 4x − 3y = −5 : x = −2 (et y = −1).'},
+    {q:'Même système du test { 3x + 4 = 2y ; 4x = 3y − 5 }. Donne y.',a:['-1'],s:'y = −1. S = {(−2 ; −1)}.'}
+  ],
+  vf:[
+    {q:'Une équation du premier degré à 2 inconnues a une seule solution.',a:false,s:'Faux : elle a une infinité de solutions (c\'est une droite).'},
+    {q:'Résoudre un système revient à chercher l\'intersection de deux droites.',a:true,s:'Vrai : chaque équation est une droite, la solution est leur intersection.'},
+    {q:'Si les deux droites sont parallèles non confondues, le système a une solution unique.',a:false,s:'Faux : elles ne se coupent jamais, donc S = ∅ (aucune solution).'},
+    {q:'Si les deux droites sont confondues, le système a une infinité de solutions.',a:true,s:'Vrai : tous les points communs sont solutions.'},
+    {q:'Les méthodes par combinaison et par substitution sont des méthodes algébriques.',a:true,s:'Vrai : seules elles sont algébriques ; la méthode graphique est géométrique.'},
+    {q:'La solution d\'un système d\'inéquations est l\'intersection des demi-plans solutions.',a:true,s:'Vrai : la zone solution vérifie toutes les inéquations à la fois.'}
+  ],
+  trous:[
+    {parts:['Toute équation du premier degré à 2 inconnues a une ',1,' de solutions.'],
+     blanks:[['infinité','infinite']],s:'Une infinité de solutions.'},
+    {parts:['Deux droites parallèles non confondues donnent un système dont la solution est S = ',1,'.'],
+     blanks:[['∅','vide','ensemble vide']],s:'S = ∅ (ensemble vide).'},
+    {parts:['La méthode par ',1,' consiste à isoler une inconnue puis à la remplacer dans l\'autre équation.'],
+     blanks:[['substitution']],s:'C\'est la méthode par substitution.'},
+    {parts:['La méthode par ',1,' consiste à multiplier les équations pour éliminer une inconnue en additionnant.'],
+     blanks:[['combinaison']],s:'C\'est la méthode par combinaison.'}
+  ],
+  prob:[
+    {q:'Sur un parking, 65 véhicules (autos et motos) totalisent 180 roues. Combien de motos ? (auto = 4 roues, moto = 2 roues)',a:['40'],s:'{ a + m = 65 ; 4a + 2m = 180 } → 25 autos et 40 motos.'},
+    {q:'Café de la Place : 3 cafés + 2 chocolats = 42 F ; 2 cafés + 4 chocolats = 56 F. Prix d\'un café (en F) ?',a:['7'],s:'{ 3c + 2h = 42 ; 2c + 4h = 56 } → café = 7 F, chocolat = 10,5 F.'},
+    {q:'Même problème : prix d\'un chocolat (en F) ? (accepte 10,5)',a:['10.5','10,5'],s:'chocolat = 10,5 F.'},
+    {q:'Compas/équerre : 2 compas + 3 équerres = 77 F ; 3 compas + 4 équerres = 111 F. Prix d\'un compas (F) ?',a:['25'],s:'{ 2c + 3e = 77 ; 3c + 4e = 111 } → compas = 25 F, équerre = 9 F.'},
+    {q:'Kayak/pagaie : 3 kayaks + 5 pagaies = 8500 € ; 2 kayaks + 3 pagaies = 5600 €. Prix d\'un kayak (€) ?',a:['2500'],s:'{ 3k + 5p = 8500 ; 2k + 3p = 5600 } → kayak = 2500 €, pagaie = 200 €.'},
+    {q:'Théâtre : groupe de 25 personnes, certaines à 120 F, d\'autres à 96 F, total 2784 F. Combien de billets à 120 F ?',a:['16'],s:'{ x + y = 25 ; 120x + 96y = 2784 } → 16 billets à 120 F et 9 à 96 F.'},
+    {q:'Rose/marguerite : 1 rose + 5 marguerites = 17 F ; 3 roses + 2 marguerites = 25 F. Prix d\'une rose (F) ?',a:['7'],s:'{ r + 5m = 17 ; 3r + 2m = 25 } → rose = 7 F, marguerite = 2 F.'},
+    {q:'Caravane : 28 têtes et 45 bosses (dromadaires 1 bosse, chameaux 2 bosses). Combien de chameaux ?',a:['17'],s:'{ d + c = 28 ; d + 2c = 45 } → 11 dromadaires et 17 chameaux.'}
+  ]
+ },
+
+ trigo:{
+  exam:[
+   {n:'22',q:'ABC est rectangle en A, |AB| = 5 et |AC| = 7. Calculer la mesure de l\'angle B.',
+    s:'En B, le côté opposé est AC = 7 et l\'adjacent AB = 5. tan(B) = 7/5 = 1,4 → B = tan⁻¹(1,4) ≈ <b>54,5°.</b>'},
+   {n:'23',q:'ABC est rectangle en B, l\'angle C vaut 30° et |AB| = 8 cm. Calculer |BC|.',
+    s:'En C, opposé = AB = 8, adjacent = BC. tan(C) = AB/BC → BC = 8/tan(30°) = 8√3 ≈ <b>13,9 cm.</b>'},
+   {n:'24',q:'D\'un navire, on voit sous un angle de 8° un phare de 65 m de hauteur. Calculer la distance du navire au phare.',
+    s:'tan(8°) = hauteur / distance → distance = 65 / tan(8°) ≈ 65 / 0,1405 ≈ <b>463 m.</b>'},
+   {n:'25',q:'Un cerf-volant est retenu par une corde de 165 m faisant un angle de 40° avec l\'horizontale (corde tendue). À quelle hauteur se trouve-t-il ?',
+    s:'La hauteur est le côté opposé à l\'angle, la corde l\'hypoténuse : h = 165·sin(40°) ≈ 165·0,643 ≈ <b>106 m.</b>'},
+   {n:'26',q:'Un bassin de 100 m de long a une profondeur de 80 cm à une extrémité et de 3 m à l\'autre. Quel est l\'angle d\'inclinaison du fond ?',
+    s:'Dénivelé = 3 − 0,8 = 2,2 m sur 100 m. tan(α) = 2,2/100 = 0,022 → α = tan⁻¹(0,022) ≈ <b>1,26°.</b>'},
+   {n:'27',q:'Largeur |DC| d\'une rivière : |AB| = 100 m, angle BAD = 60°, angle BAC = 22°, angle ABD = 90° (B, C, D alignés).',
+    s:'Dans ABD rectangle en B : BD = AB·tan(60°) = 173,2 m. Dans ABC rectangle en B : BC = AB·tan(22°) = 40,4 m. DC = BD − BC = 100(tan60° − tan22°) ≈ <b>133 m.</b>'},
+   {n:'28',q:'Une rue rectiligne de 1 km est en pente ; la distance verticale entre le bas et le haut est de 50 m.<br>a) Pente en pourcents.<br>b) Angle d\'inclinaison.',
+    s:'La longueur de la rue (1000 m) est l\'hypoténuse. <b>a)</b> Horizontale = √(1000² − 50²) ≈ 998,7 m ; pente = 50/998,7 ≈ <b>5 %</b>. <b>b)</b> sin(α) = 50/1000 = 0,05 → α = sin⁻¹(0,05) ≈ <b>2,87°.</b>'},
+   {n:'B1',q:'Bonus — Triangle rectangle en A, hypoténuse BC = 10, angle B = 35°. Calculer |AB|.',
+    s:'AB est le côté adjacent à B : AB = BC·cos(35°) = 10·0,819 ≈ <b>8,19.</b>'},
+   {n:'B2',q:'Bonus — Une échelle de 5 m appuyée contre un mur forme un angle de 70° avec le sol. À quelle hauteur touche-t-elle le mur ?',
+    s:'Hauteur = côté opposé à l\'angle au sol : h = 5·sin(70°) ≈ 5·0,940 ≈ <b>4,70 m.</b>'}
+  ],
+  qcm:[
+    {q:'Dans un triangle rectangle, le sinus d\'un angle aigu est égal à…',o:['adjacent / hypoténuse','opposé / hypoténuse','opposé / adjacent','hypoténuse / opposé'],a:1,s:'sin = opposé / hypoténuse (le « O » et le « H » de SOH).'},
+    {q:'Le cosinus d\'un angle aigu est égal à…',o:['adjacent / hypoténuse','opposé / hypoténuse','adjacent / opposé','opposé / adjacent'],a:0,s:'cos = adjacent / hypoténuse (CAH).'},
+    {q:'La tangente d\'un angle aigu est égale à…',o:['adjacent / opposé','opposé / hypoténuse','opposé / adjacent','adjacent / hypoténuse'],a:2,s:'tan = opposé / adjacent (TOA).'},
+    {q:'Pour tout angle aigu Â, on a toujours…',o:['cos²(Â) + sin²(Â) = 1','cos(Â) + sin(Â) = 1','cos(Â) × sin(Â) = 1','cos²(Â) − sin²(Â) = 1'],a:0,s:'Propriété du cours : cos²(Â) + sin²(Â) = 1.'},
+    {q:'Dans un triangle ABC rectangle en C, on a…',o:['cos(Â) = cos(B̂)','cos(Â) = sin(B̂)','sin(Â) = sin(B̂)','tan(Â) = tan(B̂)'],a:1,s:'Le cosinus d\'un angle est égal au sinus de son complément : cos(Â) = sin(B̂).'},
+    {q:'On connaît deux côtés d\'un triangle rectangle et on cherche un angle. On utilise…',o:['sin, cos ou tan directement','les fonctions réciproques (sin⁻¹, cos⁻¹, tan⁻¹)','le théorème de Pythagore seulement','rien, c\'est impossible'],a:1,s:'Pour trouver l\'angle à partir d\'un rapport, on applique la fonction réciproque.'}
+  ],
+  calc:[
+    {q:'Triangle rectangle, angle aigu dont le sinus vaut 3/7. Donne l\'angle arrondi au degré.',a:['25'],s:'sin⁻¹(3/7) ≈ 25,4° → 25°.'},
+    {q:'Triangle ABC rectangle en A, |AB|=5 et |AC|=7. Mesure de l\'angle B arrondie au degré. (tan B = AC/AB)',a:['54'],s:'tan(B) = 7/5 = 1,4 ⟹ B = tan⁻¹(1,4) ≈ 54,5° → 54° ou 55° selon arrondi.'},
+    {q:'cos²(Â) + sin²(Â) = ? (donne le nombre)',a:['1'],s:'C\'est l\'identité fondamentale : le résultat vaut 1.'},
+    {q:'Un angle aigu a un cosinus de 0,5. Donne l\'angle en degrés.',a:['60'],s:'cos⁻¹(0,5) = 60°.'},
+    {q:'Un poteau projette une ombre de 32,17 m, le soleil étant à 25° au-dessus de l\'horizon. Hauteur du poteau arrondie au mètre ? (h = ombre × tan 25°)',a:['15'],s:'h = 32,17 × tan(25°) ≈ 15 m.'}
+  ],
+  vf:[
+    {q:'Le sinus d\'un angle aigu peut être supérieur à 1.',a:false,s:'Faux : un sinus (comme un cosinus) d\'angle aigu est compris entre 0 et 1.'},
+    {q:'On a 0 ≤ cos(Â) ≤ 1 pour tout angle aigu Â.',a:true,s:'Vrai : propriété du cours.'},
+    {q:'tan(Â) = sin(Â) / cos(Â).',a:true,s:'Vrai : c\'est une propriété du cours.'},
+    {q:'Si on connaît seulement un angle et aucun côté, on peut calculer les longueurs.',a:false,s:'Faux : il faut au moins une longueur connue en plus de l\'angle.'},
+    {q:'Dans un triangle rectangle en C, cos(B̂) = sin(Â).',a:true,s:'Vrai : cosinus d\'un angle = sinus de son complément.'}
+  ],
+  trous:[
+    {parts:['Le ',1,' d\'un angle aigu est le rapport du côté opposé sur l\'hypoténuse.'],
+     blanks:[['sinus']],s:'sin = opposé / hypoténuse.'},
+    {parts:['Le moyen mnémotechnique est SOH-CAH-TOA : cosinus = ',1,' / hypoténuse.'],
+     blanks:[['adjacent']],s:'cos = adjacent / hypoténuse.'},
+    {parts:['L\'identité fondamentale s\'écrit cos²(Â) + ',1,' = 1.'],
+     blanks:[['sin²(Â)','sin^2(Â)','sin²(A)']],s:'cos²(Â) + sin²(Â) = 1.'}
+  ]
+ },
+
+ vecteurs:{
+  exam:[
+   {n:'15',q:'Dans un repère, M(−1 ; 4), N(−3 ; 3), P(2 ; 2).<br>1) Calculer les coordonnées de u⃗ = 2·MN⃗ + MP⃗.<br>2) En déduire les coordonnées du point D tel que MD⃗ = 2·MN⃗ + MP⃗.',
+    s:'<b>1)</b> MN⃗ = (−2 ; −1) et MP⃗ = (3 ; −2). Donc 2·MN⃗ = (−4 ; −2) et u⃗ = (−4+3 ; −2−2) = <b>(−1 ; −4).</b><br><b>2)</b> MD⃗ = u⃗ donc D = M + u⃗ = (−1−1 ; 4−4) = <b>D(−2 ; 0).</b>'},
+   {n:'16',q:'Sur la figure, placer un point D tel que GA⃗ + GB⃗ + GC⃗ + GD⃗ = 0⃗.',
+    s:'L\'égalité signifie que G est le <b>centre de gravité (isobarycentre)</b> des 4 points. On isole : GD⃗ = −(GA⃗ + GB⃗ + GC⃗). On construit donc la somme s⃗ = GA⃗ + GB⃗ + GC⃗ (bout à bout), puis D est tel que GD⃗ = −s⃗ (même longueur, sens opposé, à partir de G).'},
+   {n:'17',q:'Soit A, B, C, D quatre points vérifiant AC⃗ + 4·DB⃗ − 3·CB⃗ = 0⃗. Montrer que AB⃗ et CD⃗ sont colinéaires.',
+    s:'Avec Chasles : AC⃗ = AB⃗ + BC⃗ et DB⃗ = DC⃗ + CB⃗.<br>AC⃗ + 4DB⃗ − 3CB⃗ = (AB⃗ + BC⃗) + 4(DC⃗ + CB⃗) − 3CB⃗ = AB⃗ + BC⃗ + 4DC⃗ + CB⃗ = AB⃗ + 4DC⃗ (car BC⃗ + CB⃗ = 0⃗).<br>Donc AB⃗ + 4DC⃗ = 0⃗ → AB⃗ = 4·CD⃗. <b>AB⃗ et CD⃗ sont colinéaires</b> (coefficient 4).'},
+   {n:'18',q:'ABCDEF est un hexagone régulier de centre O (sommets dans cet ordre). Compléter sous la forme d\'un seul vecteur :<br>OA⃗ + OB⃗ ;  OA⃗ + AB⃗ + BO⃗ ;  OA⃗ + OC⃗ + OE⃗ ;  CB⃗ − FA⃗ ;  DO⃗ − AB⃗ ;  OB⃗ − OA⃗.',
+    s:'On utilise que O est le centre (OD⃗ = −OA⃗, OE⃗ = −OB⃗, OF⃗ = −OC⃗) et la relation de Chasles :<br>• OA⃗ + OB⃗ = OB⃗ − OD⃗ = <b>DB⃗</b>.<br>• OA⃗ + AB⃗ + BO⃗ = OB⃗ + BO⃗ = <b>0⃗</b>.<br>• OA⃗ + OC⃗ + OE⃗ = <b>0⃗</b> (trois vecteurs égaux à 120°).<br>• CB⃗ − FA⃗ = OA⃗ − OB⃗ = <b>BA⃗</b> (= OF⃗).<br>• DO⃗ − AB⃗ = OA⃗ − AB⃗ = <b>CA⃗</b>.<br>• OB⃗ − OA⃗ = <b>AB⃗</b>.'},
+   {n:'19',q:'Dans un repère orthonormé, L(6 ; 5), M(2 ; −3), N(−4 ; 0).<br>a) Nature du triangle LMN ? Justifier.<br>b) Calculer son aire et son périmètre.',
+    s:'<b>a)</b> ML⃗ = (4 ; 8), MN⃗ = (−6 ; 3). Produit scalaire : 4·(−6) + 8·3 = 0 → angle droit en M. Longueurs : LM = √80 = 4√5, MN = √45 = 3√5, LN = √125 = 5√5. <b>Triangle rectangle en M.</b><br><b>b)</b> Aire = ½·LM·MN = ½·4√5·3√5 = <b>30</b>. Périmètre = (4 + 3 + 5)√5 = <b>12√5 ≈ 26,8.</b>'},
+   {n:'20',q:'Construire les points M, N, P vérifiant : AM⃗ = (3/2)·AB⃗ ; 2·NA⃗ + NB⃗ = 0⃗ ; BP⃗ = 3·AB⃗ − AC⃗.',
+    s:'<b>M :</b> AM⃗ = 1,5·AB⃗ → M est sur (AB), au-delà de B (à une fois et demie AB depuis A).<br><b>N :</b> 2NA⃗ + NB⃗ = 0⃗ → N = (2A + B)/3, c\'est-à-dire AN⃗ = ⅓·AB⃗ (N au tiers de [AB] depuis A).<br><b>P :</b> BP⃗ = 3·AB⃗ − AC⃗ → on part de B, on ajoute 3 fois AB⃗ puis on retranche AC⃗.'},
+   {n:'21',q:'On donne P(−1 ; 2), Q(−3 ; −1), R(5 ; −2), T(2 ; −3/2), U(a+1 ; b−4).<br>a) Coordonnées du 4ᵉ sommet S du parallélogramme PQRS.<br>b) T, Q et R sont-ils alignés ?<br>c) Pour quelles valeurs de a et b les points P, T, U sont-ils alignés ?',
+    s:'<b>a)</b> PQRS parallélogramme ⟺ [PR] et [QS] ont le même milieu (2 ; 0) → <b>S(7 ; 1).</b><br><b>b)</b> QT⃗ = (5 ; −½), QR⃗ = (8 ; −1). Déterminant : 5·(−1) − (−½)·8 = −1 ≠ 0 → <b>non alignés.</b><br><b>c)</b> PT⃗ = (3 ; −7/2), PU⃗ = (a+2 ; b−6). Alignés ⟺ 3(b−6) − (−7/2)(a+2) = 0 ⟺ <b>7a + 6b = 22.</b>'},
+   {n:'B1',q:'Bonus — A(1 ; −2), B(4 ; 2), C(−1 ; 3). Calculer les coordonnées de AB⃗ + AC⃗.',
+    s:'AB⃗ = (3 ; 4), AC⃗ = (−2 ; 5). Somme = (3−2 ; 4+5) = <b>(1 ; 9).</b>'},
+   {n:'B2',q:'Bonus — Montrer que A(1 ; 1), B(3 ; 5) et C(6 ; 11) sont alignés.',
+    s:'AB⃗ = (2 ; 4), AC⃗ = (5 ; 10). Déterminant : 2·10 − 4·5 = 0 → AB⃗ et AC⃗ colinéaires → <b>A, B, C alignés.</b>'}
+  ],
+  qcm:[
+    {q:'Pour A(x_A ; y_A) et B(x_B ; y_B), les coordonnées de AB⃗ sont…',o:['(x_A − x_B ; y_A − y_B)','(x_B − x_A ; y_B − y_A)','(x_A + x_B ; y_A + y_B)','(x_B ; y_B)'],a:1,s:'AB⃗ ( x_B − x_A ; y_B − y_A ).'},
+    {q:'La relation de Chasles dit que AB⃗ + BC⃗ = …',o:['AC⃗','BA⃗','CB⃗','0⃗'],a:0,s:'AB⃗ + BC⃗ = AC⃗.'},
+    {q:'Si u⃗(x ; y), alors l\'opposé −u⃗ a pour coordonnées…',o:['(x ; y)','(y ; x)','(−x ; −y)','(0 ; 0)'],a:2,s:'L\'opposé inverse les deux coordonnées : (−x ; −y).'},
+    {q:'Si u⃗(x ; y) et k réel, alors k·u⃗ a pour coordonnées…',o:['(kx ; ky)','(x+k ; y+k)','(x/k ; y/k)','(kx ; y)'],a:0,s:'On multiplie chaque coordonnée par k : (kx ; ky).'},
+    {q:'Trois points A, B, C sont alignés si et seulement si…',o:['AB⃗ et AC⃗ sont égaux','AB⃗ et AC⃗ sont colinéaires','AB⃗ = 0⃗','AB⃗ et BC⃗ sont opposés'],a:1,s:'Alignement ⟺ AB⃗ et AC⃗ colinéaires.'},
+    {q:'AB⃗ = DC⃗ équivaut, par la règle du parallélogramme, à…',o:['AC⃗ = BD⃗','AD⃗ = BC⃗','AB⃗ = CD⃗','AC⃗ = DB⃗'],a:0,s:'AB⃗ = DC⃗ ⟺ AC⃗ = BD⃗ (ABDC est un parallélogramme).'}
+  ],
+  calc:[
+    {q:'A(2 ; 4) et B(3 ; 6). Donne l\'abscisse du vecteur AB⃗.',a:['1'],s:'x_B − x_A = 3 − 2 = 1.'},
+    {q:'A(2 ; 4) et B(3 ; 6). Donne l\'ordonnée du vecteur AB⃗.',a:['2'],s:'y_B − y_A = 6 − 4 = 2.'},
+    {q:'A(1 ; 3) et B(−2 ; 7). Donne l\'abscisse de AB⃗.',a:['-3'],s:'x_B − x_A = −2 − 1 = −3.'},
+    {q:'u⃗(2 ; 1) et v⃗(4 ; 0). Donne l\'abscisse de u⃗ + v⃗.',a:['6'],s:'2 + 4 = 6.'},
+    {q:'u⃗(1 ; −2). Donne l\'ordonnée du vecteur 2·u⃗.',a:['-4'],s:'2 × (−2) = −4.'},
+    {q:'A(−4 ; −5) et B(5 ; 5). Donne l\'ordonnée de AB⃗.',a:['10'],s:'y_B − y_A = 5 − (−5) = 10.'}
+  ],
+  vf:[
+    {q:'Deux vecteurs égaux ont la même direction, la même norme et le même sens.',a:true,s:'Vrai : c\'est la définition de l\'égalité de vecteurs.'},
+    {q:'Le vecteur nul 0⃗ a une direction et un sens.',a:false,s:'Faux : il a une norme nulle, mais pas de direction ni de sens.'},
+    {q:'Si v⃗ = k·u⃗ avec k ≠ 0, alors u⃗ et v⃗ sont colinéaires.',a:true,s:'Vrai : c\'est exactement la définition de la colinéarité.'},
+    {q:'(AB) ∥ (CD) si et seulement si AB⃗ et CD⃗ sont colinéaires.',a:true,s:'Vrai : proposition du cours (colinéarité et parallélisme).'},
+    {q:'Pour tout point A, on a AA⃗ = 0⃗.',a:true,s:'Vrai : un point vers lui-même donne le vecteur nul.'}
+  ],
+  trous:[
+    {parts:['La relation de Chasles : AB⃗ + BC⃗ = ',1,'.'],
+     blanks:[['AC⃗','AC']],s:'AB⃗ + BC⃗ = AC⃗.'},
+    {parts:['Les coordonnées de AB⃗ sont ( x_B − ',1,' ; y_B − ',2,' ).'],
+     blanks:[['x_A','xA'],['y_A','yA']],s:'AB⃗ ( x_B − x_A ; y_B − y_A ).'},
+    {parts:['Deux vecteurs sont ',1,' s\'il existe un réel k ≠ 0 tel que v⃗ = k·u⃗.'],
+     blanks:[['colinéaires','colineaires']],s:'On parle de vecteurs colinéaires.'}
+  ]
+ },
+
+ proba:{
+  qcm:[
+    {q:'L\'ensemble de toutes les issues d\'une expérience aléatoire s\'appelle…',o:['un événement','l\'univers','une partition','le complémentaire'],a:1,s:'C\'est l\'univers, souvent noté Ω.'},
+    {q:'En cas d\'équiprobabilité, P(A) = …',o:['favorables / possibles','possibles / favorables','1 − favorables','favorables × possibles'],a:0,s:'P(A) = nombre d\'issues favorables / nombre d\'issues possibles.'},
+    {q:'Une probabilité P(A) est toujours…',o:['un nombre négatif','comprise entre 0 et 1','supérieure à 1','égale à 1/6'],a:1,s:'P(A) est comprise entre 0 et 1.'},
+    {q:'La probabilité de l\'événement complémentaire Ā est…',o:['P(A)','1 + P(A)','1 − P(A)','1 / P(A)'],a:2,s:'P(Ā) = 1 − P(A).'},
+    {q:'Deux événements sont incompatibles si…',o:['aucune issue n\'appartient aux deux à la fois','ils ont les mêmes issues','la somme de leurs probas vaut 1','ils sont indépendants'],a:0,s:'Incompatibles = aucune issue commune.'},
+    {q:'Deux événements sont indépendants si…',o:['ils sont complémentaires','la réalisation de l\'un n\'a aucun impact sur l\'autre','ils sont incompatibles','ils ont la même probabilité'],a:1,s:'Indépendants = la réalisation de l\'un n\'influence pas l\'autre.'}
+  ],
+  calc:[
+    {q:'Dé équilibré à 6 faces. P(obtenir 6) sous forme de fraction a/b.',a:['1/6'],s:'1 issue favorable sur 6 : 1/6.'},
+    {q:'Dé équilibré à 6 faces. P(obtenir un chiffre pair) simplifiée.',a:['1/2','3/6'],s:'{2,4,6} : 3/6 = 1/2.'},
+    {q:'Dé à 6 faces. P(ne pas obtenir 2). Fraction.',a:['5/6'],s:'P(Ā) = 1 − 1/6 = 5/6.'},
+    {q:'Dé à 12 faces équilibré. P(obtenir un nombre pair). Fraction simplifiée.',a:['1/2','6/12'],s:'{2,4,6,8,10,12} : 6/12 = 1/2.'},
+    {q:'Dé à 6 faces. P(obtenir un résultat négatif).',a:['0'],s:'Aucune issue négative : probabilité 0.'},
+    {q:'Dé à 6 faces. P(obtenir un chiffre inférieur à 9).',a:['1'],s:'Toutes les issues conviennent : probabilité 1.'}
+  ],
+  vf:[
+    {q:'Deux événements complémentaires sont toujours incompatibles.',a:true,s:'Vrai : ils n\'ont aucune issue commune.'},
+    {q:'Deux événements incompatibles sont toujours complémentaires.',a:false,s:'Faux : incompatibles ne veut pas dire complémentaires (ex. S={6} et E={1,3,5}).'},
+    {q:'Une probabilité peut valoir 1,5.',a:false,s:'Faux : une probabilité est comprise entre 0 et 1.'},
+    {q:'Deux événements incompatibles ne sont pas indépendants.',a:true,s:'Vrai : la réalisation de l\'un empêche celle de l\'autre.'},
+    {q:'Dans une partition de l\'univers, les événements sont incompatibles deux à deux.',a:true,s:'Vrai : chaque issue appartient à exactement un événement.'}
+  ],
+  trous:[
+    {parts:['L\'ensemble des issues possibles d\'une expérience aléatoire s\'appelle l\'',1,', noté Ω.'],
+     blanks:[['univers']],s:'C\'est l\'univers Ω.'},
+    {parts:['En équiprobabilité : P(A) = nombre d\'issues ',1,' / nombre d\'issues ',2,'.'],
+     blanks:[['favorables'],['possibles']],s:'favorables / possibles.'},
+    {parts:['La probabilité du complémentaire est P(Ā) = ',1,' − P(A).'],
+     blanks:[['1']],s:'P(Ā) = 1 − P(A).'}
+  ]
+ }
+};
+
+const TYPES=[['exam','Exercices du prof'],['qcm','QCM'],['calc','Calculs'],['vf','Vrai / Faux'],['trous','Texte à trous'],['prob','Problèmes']];
+
+/* ---------- builders ---------- */
+function norm(s){return (s||'').toString().trim().toLowerCase().replace(/\s+/g,'').replace(',','.');}
+
+function buildQCM(list){
+  const w=document.createElement('div');
+  list.forEach((it,i)=>{
+    const q=document.createElement('div');q.className='q';
+    q.innerHTML=`<div class="qhead"><div class="qnum">${i+1}</div><div class="qtext">${it.q}</div></div>`;
+    const opts=document.createElement('div');opts.className='opts';
+    it.o.forEach((txt,k)=>{
+      const o=document.createElement('div');o.className='opt';
+      o.innerHTML=`<div class="mk"></div><div>${txt}</div>`;
+      o.onclick=()=>{
+        opts.querySelectorAll('.opt').forEach(e=>e.classList.add('lock'));
+        if(k===it.a){o.classList.add('correct');o.querySelector('.mk').textContent='✓';}
+        else{o.classList.add('wrong');o.querySelector('.mk').textContent='✕';
+          const good=opts.children[it.a];good.classList.add('correct');good.querySelector('.mk').textContent='✓';}
+        showSol(q,it.s);
+      };
+      opts.appendChild(o);
+    });
+    q.appendChild(opts);
+    addReveal(q,it.s);
+    w.appendChild(q);
+  });
+  return w;
+}
+function buildCalc(list){
+  const w=document.createElement('div');
+  list.forEach((it,i)=>{
+    const q=document.createElement('div');q.className='q';
+    q.innerHTML=`<div class="qhead"><div class="qnum">${i+1}</div><div class="qtext">${it.q}</div></div>`;
+    const row=document.createElement('div');row.className='calcrow';
+    const inp=document.createElement('input');inp.placeholder='Ta réponse…';
+    const b=document.createElement('button');b.className='btn';b.textContent='Vérifier';
+    const fb=document.createElement('div');fb.className='fb';
+    const check=()=>{
+      const ok=it.a.map(norm).includes(norm(inp.value));
+      fb.className='fb show '+(ok?'good':'bad');
+      fb.innerHTML=ok?'✓ Correct !':`✕ Pas tout à fait.<div class="sol">${it.s}</div>`;
+    };
+    b.onclick=check;inp.addEventListener('keydown',e=>{if(e.key==='Enter')check();});
+    row.appendChild(inp);row.appendChild(b);
+    q.appendChild(row);q.appendChild(fb);
+    addReveal(q,it.s);
+    w.appendChild(q);
+  });
+  return w;
+}
+function buildVF(list){
+  const w=document.createElement('div');
+  list.forEach((it,i)=>{
+    const q=document.createElement('div');q.className='q';
+    q.innerHTML=`<div class="qhead"><div class="qnum">${i+1}</div><div class="qtext">${it.q}</div></div>`;
+    const row=document.createElement('div');row.className='tfrow';
+    const fb=document.createElement('div');fb.className='fb';
+    const mk=(val,el)=>{
+      row.querySelectorAll('.tf').forEach(e=>e.style.pointerEvents='none');
+      const good=(val===it.a);
+      el.classList.add(good?'sel-ok':'sel-no');
+      fb.className='fb show '+(good?'good':'bad');
+      fb.innerHTML=good?'✓ Correct !':`✕ Faux.<div class="sol">${it.s}</div>`;
+    };
+    const tV=document.createElement('div');tV.className='tf';tV.textContent='Vrai';tV.onclick=()=>mk(true,tV);
+    const tF=document.createElement('div');tF.className='tf';tF.textContent='Faux';tF.onclick=()=>mk(false,tF);
+    row.appendChild(tV);row.appendChild(tF);
+    q.appendChild(row);q.appendChild(fb);
+    addReveal(q,it.s);
+    w.appendChild(q);
+  });
+  return w;
+}
+function buildTrous(list){
+  const w=document.createElement('div');
+  list.forEach((it,i)=>{
+    const q=document.createElement('div');q.className='q';
+    q.innerHTML=`<div class="qhead"><div class="qnum">${i+1}</div><div class="qtext">Complète le texte du cours :</div></div>`;
+    const cz=document.createElement('div');cz.className='cloze';
+    const inputs=[];
+    it.parts.forEach(p=>{
+      if(typeof p==='number'){
+        const inp=document.createElement('input');inp.dataset.idx=p-1;cz.appendChild(inp);inputs.push(inp);
+      }else cz.appendChild(document.createTextNode(p));
+    });
+    const b=document.createElement('button');b.className='btn';b.textContent='Vérifier';b.style.marginTop='14px';
+    const fb=document.createElement('div');fb.className='fb';
+    b.onclick=()=>{
+      let allok=true;
+      inputs.forEach(inp=>{
+        const acc=it.blanks[+inp.dataset.idx].map(norm);
+        const ok=acc.includes(norm(inp.value));
+        inp.classList.remove('ok','no');inp.classList.add(ok?'ok':'no');
+        if(!ok)allok=false;
+      });
+      fb.className='fb show '+(allok?'good':'bad');
+      fb.innerHTML=allok?'✓ Parfait !':`✕ Il y a une erreur.<div class="sol">${it.s}</div>`;
+    };
+    q.appendChild(cz);q.appendChild(b);q.appendChild(fb);
+    addReveal(q,it.s);
+    w.appendChild(q);
+  });
+  return w;
+}
+function buildExam(list){
+  const w=document.createElement('div');
+  list.forEach((it,i)=>{
+    const q=document.createElement('div');q.className='q';
+    q.innerHTML=`<div class="qhead"><div class="qnum">${it.n||(i+1)}</div><div class="qtext">${it.q}</div></div>`;
+    addReveal(q,it.s);
+    w.appendChild(q);
+  });
+  return w;
+}
+function addReveal(q,sol){
+  const r=document.createElement('button');r.className='reveal';r.textContent='Voir la solution';
+  const box=document.createElement('div');box.className='solbox';box.innerHTML='<b>Solution :</b> '+sol;
+  r.onclick=()=>{box.classList.toggle('show');r.textContent=box.classList.contains('show')?'Masquer la solution':'Voir la solution';};
+  q.appendChild(r);q.appendChild(box);
+}
+function showSol(q,sol){const box=q.querySelector('.solbox');if(box){box.classList.add('show');q.querySelector('.reveal').textContent='Masquer la solution';}}
+
+const BUILD={exam:buildExam,qcm:buildQCM,calc:buildCalc,vf:buildVF,trous:buildTrous,prob:buildCalc};
+
+/* ---------- render exos for each chapter ---------- */
+function renderExos(chap){
+  const bar=document.querySelector(`.extype[data-chap="${chap}"]`);
+  const host=document.querySelector(`.exhost[data-chap="${chap}"]`);
+  if(bar.dataset.done)return;
+  bar.dataset.done='1';
+  const first=(TYPES.find(([k])=>DATA[chap][k])||['qcm'])[0];
+  let cur=first;
+  const draw=()=>{host.innerHTML='';host.appendChild(BUILD[cur](DATA[chap][cur]));};
+  TYPES.forEach(([key,label])=>{
+    if(!DATA[chap][key])return;
+    const b=document.createElement('button');b.className='etbtn'+(key===first?' active':'');
+    b.textContent=label;
+    b.onclick=()=>{cur=key;bar.querySelectorAll('.etbtn').forEach(e=>e.classList.remove('active'));b.classList.add('active');draw();};
+    bar.appendChild(b);
+  });
+  draw();
+}
+
+/* ---------- navigation ---------- */
+const chips=document.querySelectorAll('.chip');
+const tabs=document.querySelectorAll('.tab');
+let curChap='droites',curView='cours';
+
+function setAccent(chap){
+  document.documentElement.style.setProperty('--accent',ACCENT[chap]);
+}
+function showChap(chap){
+  curChap=chap;setAccent(chap);
+  document.querySelectorAll('section.chap').forEach(s=>s.classList.toggle('show',s.id===chap));
+  chips.forEach(c=>c.classList.toggle('active',c.dataset.chap===chap));
+  applyView();
+  if(curView==='exos')renderExos(chap);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function applyView(){
+  document.querySelectorAll('section.chap').forEach(s=>{
+    s.querySelectorAll('.view').forEach(v=>{
+      v.classList.toggle('show', v.classList.contains(curView));
+    });
+  });
+  tabs.forEach(t=>t.classList.toggle('active',t.dataset.view===curView));
+}
+chips.forEach(c=>c.onclick=()=>showChap(c.dataset.chap));
+tabs.forEach(t=>t.onclick=()=>{curView=t.dataset.view;applyView();if(curView==='exos')renderExos(curChap);});
+
+setAccent('droites');
+</script>
+</body>
+</html>
